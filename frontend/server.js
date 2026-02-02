@@ -11,13 +11,25 @@ app.get('/', (req, res) => {
 });
 
 app.post('/submit', async (req, res) => {
-  await axios.post('http://backend:5000/submit', {
-    itemName: req.body.itemName,
-    itemDescription: req.body.itemDescription
-  });
-  res.send("Form submitted successfully");
+  try {
+    const response = await axios.post(
+      'http://backend:5000/submit',
+      {
+        itemName: req.body.itemName,
+        itemDescription: req.body.itemDescription
+      },
+      { timeout: 5000 } // 5 seconds timeout
+    );
+
+    res.send("Form submitted successfully");
+  } catch (error) {
+    console.error("Error connecting to backend:", error.message);
+    res.status(500).send("Backend not responding. Please try again.");
+  }
 });
 
-app.listen(3000, () => {
+
+app.listen(3000, '0.0.0.0', () => {
   console.log("Frontend running on port 3000");
 });
+
